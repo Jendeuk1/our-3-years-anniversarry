@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#080d18">
+<title>For my Şeyma</title>
+<style>
+:root{color-scheme:dark;--ivory:#fff8f1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#080d18;font-family:Georgia,'Times New Roman',serif;overscroll-behavior:none}
+#scene{position:fixed;inset:0;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 53%,transparent 20%,rgba(4,7,16,.15) 65%,rgba(4,6,14,.68) 100%)}
+.top{position:fixed;top:calc(env(safe-area-inset-top) + 24px);left:14px;right:14px;text-align:center;color:var(--ivory);pointer-events:none;text-shadow:0 2px 22px #c6a8d9;z-index:2}
+.eyebrow{font:9px Arial,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#ded1e2}
+h1{font-weight:400;font-size:clamp(30px,8.5vw,43px);margin:9px 0 5px}
+.hint{font:10px/1.5 Arial,sans-serif;letter-spacing:.07em;color:#e7dce8}
+.bottom{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 16px);text-align:center;color:#f6edf2;pointer-events:none;z-index:2}
+.bottom p{font-size:13px;line-height:1.5;margin:0 auto 10px;text-shadow:0 2px 16px #000;max-width:340px}
+button{pointer-events:auto;appearance:none;border:1px solid rgba(255,245,239,.65);border-radius:999px;padding:12px 21px;min-height:44px;color:#fff9f3;background:rgba(255,255,255,.12);font:10px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;touch-action:manipulation}
+button:active{background:rgba(255,255,255,.28);transform:scale(.97)}
+#note{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(4,6,13,.72);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);opacity:0;visibility:hidden;transition:opacity .35s}
+#note.show{opacity:1;visibility:visible}
+.letter{width:min(440px,100%);max-height:82dvh;overflow:auto;padding:29px 23px;border:1px solid #ffffff42;background:linear-gradient(145deg,rgba(34,31,51,.97),rgba(12,17,31,.98));box-shadow:0 20px 70px #0009;text-align:center;color:#fff8f1}
+.small{font:10px Arial,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#ddcddd}
+.letter h2{font-size:26px;font-weight:400;margin:14px 0 18px}
+.letter p{font-size:15px;line-height:1.8;color:#f0e6ec}
+#loading{position:fixed;inset:0;display:grid;place-items:center;color:#f8edf5;font:11px Arial,sans-serif;letter-spacing:.1em;background:#080d18;z-index:10;transition:opacity .5s}
+#loading.hide{opacity:0;pointer-events:none}
+.rotate-prompt{display:none;position:fixed;inset:0;z-index:20;background:#080d18;color:#fff8f1;align-items:center;justify-content:center;text-align:center;padding:28px;font:13px/1.7 Arial,sans-serif}
+.rotate-prompt span{display:block;font-size:34px;margin-bottom:14px}
+@media(orientation:landscape) and (max-height:600px){.rotate-prompt{display:flex}}
+@media(max-height:690px) and (orientation:portrait){.top{top:calc(env(safe-area-inset-top) + 12px)}h1{font-size:29px;margin:5px}.bottom{bottom:calc(env(safe-area-inset-bottom) + 9px)}.bottom p{margin-bottom:6px}.letter{padding:22px 18px}}
+</style>
+</head>
+<body>
+<div id="loading">GROWING YOUR LITTLE GARDEN…</div>
+<div id="scene"></div><div class="veil"></div>
+<header class="top"><div class="eyebrow">a little something for you</div><h1>For my Şeyma</h1><div class="hint">a little garden made just for you</div></header>
+<footer class="bottom"><p id="hintText">Touch a flower and watch it bloom. 🤍</p><button id="open" type="button">A little message</button></footer>
+<div id="note" role="dialog" aria-modal="true" aria-label="A little message"><div class="letter"><div class="small">December 8 · for you</div><h2>Happy anniversary, baby 🤍</h2><p>I still remember what you said about pretty things happening. I'm still waiting and trying to figure out what those pretty things might be, and I hope one of them will be us.</p><p>I miss you, my lady.</p><button id="close" type="button">Back to the flowers</button></div></div>
+<div class="rotate-prompt"><div><span>↻</span>Please hold your iPhone upright<br><small>This little garden is made for portrait mode.</small></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.1/three.min.js"></script>
+<script>
+(function(){
+ const loading=document.getElementById('loading');
+ if(!window.THREE){loading.textContent='Please open this page with an internet connection and try again.';return;}
+ const THREE=window.THREE,host=document.getElementById('scene');
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d18);scene.fog=new THREE.FogExp2(0x080d18,.035);
+ // Portrait-first camera framing for iPhone Safari.
+ const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,90);camera.position.set(0,5.0,16.2);camera.lookAt(0,2.15,0);
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;host.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xcbd7f4,0x263329,2.15));
+ const moonLight=new THREE.DirectionalLight(0xe7e8ff,2.4);moonLight.position.set(-4,8,5);scene.add(moonLight);
+ const pinkLight=new THREE.PointLight(0xe9b8d4,27,19);pinkLight.position.set(1.5,4,2);scene.add(pinkLight);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:0x101a1b,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.05;scene.add(floor);
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(.48,20,16),new THREE.MeshBasicMaterial({color:0xe8e4f0}));moon.position.set(-3.4,7.3,-10);scene.add(moon);
+ const starPositions=[];for(let i=0;i<220;i++)starPositions.push((Math.random()-.5)*19,Math.random()*12+1,(Math.random()-.5)*19-5);
+ const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xe9e3f5,size:.04,transparent:true,opacity:.82})));
+ const stemMat=new THREE.MeshStandardMaterial({color:0x526b57,roughness:.78});
+ const leafMat=new THREE.MeshStandardMaterial({color:0x315044,roughness:.8,side:THREE.DoubleSide});
+ const petalMat=new THREE.MeshStandardMaterial({color:0xfff8f2,roughness:.32,side:THREE.DoubleSide,emissive:0x584052,emissiveIntensity:.22});
+ const petalAlt=new THREE.MeshStandardMaterial({color:0xe9dce8,roughness:.38,side:THREE.DoubleSide,emissive:0x382a3b,emissiveIntensity:.16});
+ const goldMat=new THREE.MeshStandardMaterial({color:0xf0ce91,metalness:.22,roughness:.34,emissive:0x76502a,emissiveIntensity:.16});
+ function petalGeometry(){const v=[],idx=[];const rows=18,cols=8,len=1.05,wid=.145;for(let i=0;i<=rows;i++){const t=i/rows;for(let j=0;j<=cols;j++){const u=j/cols*2-1;const w=wid*Math.pow(Math.sin(Math.PI*t),.72)*(1-.15*t);v.push(u*w,len*t,.13*Math.sin(Math.PI*t)+.12*t*t+.1*u*u*Math.sin(Math.PI*t));}}for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const a=i*(cols+1)+j,b=a+cols+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();return g;}
+ const petalGeo=petalGeometry();
+ const glowCanvas=document.createElement('canvas');glowCanvas.width=128;glowCanvas.height=128;const ctx=glowCanvas.getContext('2d');const grad=ctx.createRadialGradient(64,64,1,64,64,63);grad.addColorStop(0,'rgba(255,255,255,1)');grad.addColorStop(.15,'rgba(255,239,253,.94)');grad.addColorStop(.38,'rgba(239,191,245,.52)');grad.addColorStop(.72,'rgba(216,151,235,.14)');grad.addColorStop(1,'rgba(220,170,230,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);const glowTexture=new THREE.CanvasTexture(glowCanvas);glowTexture.colorSpace=THREE.SRGBColorSpace;
+ const flowers=[];
+ function addLeaf(root,side,height){const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(0,.16,0),new THREE.Vector3(side*.55,height*.42,.04),new THREE.Vector3(side*1.25,height,.08));root.add(new THREE.Mesh(new THREE.TubeGeometry(curve,20,.035,7,false),stemMat));const shape=new THREE.Shape();shape.moveTo(0,0);shape.quadraticCurveTo(side*.5,height*.28,side*1.25,height);shape.quadraticCurveTo(side*.52,height*.55,0,0);const leaf=new THREE.Mesh(new THREE.ShapeGeometry(shape,14),leafMat);leaf.position.y=.08;leaf.rotation.x=-.12;root.add(leaf);}
+ function makeBloom(parent,offset,scale,phase){
+   const bloom=new THREE.Group();bloom.position.copy(offset);bloom.scale.setScalar(scale);parent.add(bloom);
+   const hit=new THREE.Mesh(new THREE.SphereGeometry(.82,14,12),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));bloom.add(hit);
+   const petals=[];
+   for(let i=0;i<6;i++){
+     const a=i*Math.PI/3;const pivot=new THREE.Group();pivot.rotation.y=a;bloom.add(pivot);
+     const p=new THREE.Mesh(petalGeo,i%2?petalAlt:petalMat);
+     // Each petal starts folded in, then opens outward when touched.
+     p.rotation.z=-.06;p.position.y=0;pivot.add(p);petals.push({pivot,mesh:p,angle:-.06});
+     const filamentCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(0,.04,.02),new THREE.Vector3(Math.cos(a)*.24,.48,Math.sin(a)*.24),new THREE.Vector3(Math.cos(a)*.42,.82,Math.sin(a)*.42));
+     // fine filaments are added in bloom space, not attached to the opening petal
+     const filament=new THREE.Mesh(new THREE.TubeGeometry(filamentCurve,12,.009,5,false),goldMat);bloom.add(filament);
+     const tip=new THREE.Mesh(new THREE.SphereGeometry(.027,8,8),goldMat);tip.position.set(Math.cos(a)*.42,.82,Math.sin(a)*.42);bloom.add(tip);
+   }
+   const center=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),goldMat);center.position.y=.08;bloom.add(center);
+   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture,color:0xffeaff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));glow.position.set(0,.48,.02);glow.scale.set(2.1,2.1,1);bloom.add(glow);
+   flowers.push({bloom,hit,glow,petals,phase,open:0,target:0,pulse:0});
+ }
+ function addPlant(x,z,s,rot){
+   const root=new THREE.Group();root.position.set(x,0,z);root.scale.setScalar(s);root.rotation.y=rot;scene.add(root);
+   const stemCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(0,0,0),new THREE.Vector3(.08,1.45,0),new THREE.Vector3(0,3.05,0));
+   // Thicker, fuller stalk with a subtle second contour for a more substantial look.
+   root.add(new THREE.Mesh(new THREE.TubeGeometry(stemCurve,28,.057,9,false),stemMat));
+   const stemHighlight=new THREE.Mesh(new THREE.TubeGeometry(stemCurve,28,.018,7,false),new THREE.MeshStandardMaterial({color:0x82916a,roughness:.7}));stemHighlight.position.x=-.025;root.add(stemHighlight);
+   addLeaf(root,-1,.95);addLeaf(root,1,.82);addLeaf(root,-.72,1.45);
+   const crownY=3.02;
+   // Four to five blossoms share one stalk, forming a fuller spider-lily cluster.
+   const cluster=[
+     [0,crownY,0,.60],
+     [-.40,crownY-.12,.02,.48],
+     [.40,crownY-.10,.02,.49],
+     [-.20,crownY+.23,-.10,.43],
+     [.22,crownY+.25,-.12,.43]
+   ];
+   cluster.forEach((a,i)=>{
+     const branchEnd=new THREE.Vector3(a[0],a[1],a[2]);
+     const branchStart=new THREE.Vector3(0,2.48,0);
+     const branchMid=branchStart.clone().lerp(branchEnd,.55);branchMid.y+=.12;
+     const branch=new THREE.QuadraticBezierCurve3(branchStart,branchMid,branchEnd);
+     root.add(new THREE.Mesh(new THREE.TubeGeometry(branch,12,.022,6,false),stemMat));
+     makeBloom(root,new THREE.Vector3(...a.slice(0,3)),a[3],Math.random()*6.28+i*.7);
+   });
+ }
+ // Dense portrait garden: staggered depth rows keep the flowers filling the tall screen.
+ [
+  [-1.65,-2.4,.88,.3],[-.55,-2.9,.78,1.1],[.62,-2.65,.88,2.0],[1.68,-2.2,.82,.7],
+  [-1.25,-.55,.78,1.8],[.05,-.9,.92,.2],[1.32,-.45,.78,2.6],
+  [-.78,1.45,.68,.8],[.72,1.25,.7,2.1]
+ ].forEach(a=>addPlant(...a));
+ const pollen=[];for(let i=0;i<42;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.017,7,6),new THREE.MeshBasicMaterial({color:0xffe6d1,transparent:true,opacity:.72}));m.position.set((Math.random()-.5)*6,Math.random()*5+.3,(Math.random()-.5)*8-1);scene.add(m);pollen.push({m,phase:Math.random()*6.28,speed:.4+Math.random()*.5});}
+ const bursts=[];
+ function burst(pos){for(let i=0;i<26;i++){const material=new THREE.SpriteMaterial({map:glowTexture,color:i%2?0xffe8fb:0xfff4d8,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false});const sprite=new THREE.Sprite(material);sprite.position.copy(pos);const size=.22+Math.random()*.32;sprite.scale.set(size,size,1);scene.add(sprite);bursts.push({sprite,v:new THREE.Vector3((Math.random()-.5)*.065,Math.random()*.075+.012,(Math.random()-.5)*.045),life:1});}}
+ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let touched=0;
+ function handleTouch(clientX,clientY){const rect=renderer.domElement.getBoundingClientRect();pointer.x=((clientX-rect.left)/rect.width)*2-1;pointer.y=-((clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(flowers.map(f=>f.hit),false);if(!hits.length)return;const f=flowers.find(item=>item.hit===hits[0].object);if(!f)return;f.target=1;f.pulse=1;const worldPos=new THREE.Vector3();f.bloom.getWorldPosition(worldPos);worldPos.y+=.4;burst(worldPos);touched++;document.getElementById('hintText').textContent=touched>=3?'A little garden, blooming just for you. 🤍':'Look… you made it bloom. Tap another flower. 🤍';}
+ renderer.domElement.addEventListener('pointerdown',e=>{e.preventDefault();handleTouch(e.clientX,e.clientY);},{passive:false});
+ renderer.domElement.addEventListener('touchstart',e=>{if(e.changedTouches&&e.changedTouches.length){e.preventDefault();const t=e.changedTouches[0];handleTouch(t.clientX,t.clientY);}},{passive:false});
+ document.getElementById('open').addEventListener('click',()=>document.getElementById('note').classList.add('show'));
+ document.getElementById('close').addEventListener('click',()=>document.getElementById('note').classList.remove('show'));
+ document.getElementById('note').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('show')});
+ const clock=new THREE.Clock();let running=true;
+ function animate(){if(!running)return;requestAnimationFrame(animate);const t=clock.getElapsedTime();
+   flowers.forEach(f=>{
+     f.bloom.rotation.z=Math.sin(t*.65+f.phase)*.035;
+     f.open+=(f.target-f.open)*.085;
+     f.petals.forEach((p,i)=>{const openAngle=-.06-.72*f.open;p.mesh.rotation.z+=(openAngle-p.mesh.rotation.z)*.13;p.pivot.rotation.x=Math.sin(t*.35+f.phase+i)*.012;});
+     f.glow.material.opacity=Math.max(0,f.open*.92);
+     const glowSize=1.9+f.open*.95+Math.sin(t*2+f.phase)*.05;f.glow.scale.set(glowSize,glowSize,1);
+     f.bloom.scale.multiplyScalar(1); // keep base scale; petal movement supplies the opening animation
+   });
+   pollen.forEach(p=>{p.m.position.y+=Math.sin(t*p.speed+p.phase)*.0015;p.m.position.x+=Math.cos(t*.2+p.phase)*.001;});
+   for(let i=bursts.length-1;i>=0;i--){const b=bursts[i];b.sprite.position.add(b.v);b.v.y-=.0011;b.life-=.018;b.sprite.material.opacity=Math.max(0,b.life);b.sprite.scale.multiplyScalar(1.012);if(b.life<=0){scene.remove(b.sprite);b.sprite.material.dispose();bursts.splice(i,1);}}
+   renderer.render(scene,camera);
+ }
+ animate();loading.classList.add('hide');setTimeout(()=>loading.remove(),650);
+ let resizeTimer;function resize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{const w=window.innerWidth,h=window.innerHeight;camera.aspect=w/h;camera.position.z=16.2;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));},100);}window.addEventListener('resize',resize);window.addEventListener('orientationchange',resize);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)running=false;else if(!running){running=true;animate();}});
+})();
+</script>
+</body>
+</html>
